@@ -59,7 +59,7 @@ function HeroVideo() {
         type="button"
         onClick={toggle}
         aria-label={playing ? 'Sæt video på pause' : 'Afspil video'}
-        className="t-mono absolute right-[var(--pad)] bottom-5 z-10 inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full border border-on-navy/30 px-4 text-on-navy/90 backdrop-blur-sm transition-colors hover:border-on-navy/70 hover:text-on-navy"
+        className="t-mono absolute right-[var(--pad)] bottom-5 z-10 inline-flex min-h-11 min-w-11 items-center justify-center gap-2 glass-dark rounded-full px-4 text-on-navy transition-transform duration-200 hover:scale-[1.04] active:scale-95"
       >
         {playing ? (
           <svg aria-hidden width="12" height="12" viewBox="0 0 12 12" fill="currentColor"><rect x="2" y="1" width="3" height="10" /><rect x="7" y="1" width="3" height="10" /></svg>

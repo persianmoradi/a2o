@@ -11,15 +11,24 @@ export const EASE = [0.22, 1, 0.36, 1] as const
  * --s is the rendered size of one source pixel. The white remainder vanishes via multiply against the opaque surface behind.
  */
 const CROP = { x: 45, y: 78, w: 210, h: 118 } as const
-export function Logo({ size, className = '', bg = 'var(--color-paper)' }: { size: 'header' | 'footer'; className?: string; bg?: string }) {
+export function Logo({ size, className = '', bg = 'var(--color-paper)', glass }: { size: 'header' | 'footer'; className?: string; bg?: string; glass?: { dark: boolean } }) {
   const alt = 'A2O Anlæg & Entreprise'
   const scale = size === 'header' ? '[--s:0.53px] lg:[--s:0.66px]' : '[--s:0.66px]'
+  const box = { width: `calc(${CROP.w} * var(--s))`, height: `calc(${CROP.h} * var(--s))` }
+  const pos = { width: 'calc(300 * var(--s))', height: 'calc(300 * var(--s))', left: `calc(${-CROP.x} * var(--s))`, top: `calc(${-CROP.y} * var(--s))` }
+  // on glass the logo is keyed transparent: navy for light glass, off-white for dark glass, crossfaded by opacity
+  if (glass) {
+    const layer = 'pointer-events-none absolute max-w-none transition-opacity duration-300'
+    return (
+      <span className={`relative block shrink-0 overflow-hidden ${scale} ${className}`} style={box}>
+        <img src="/brand/a2o-logo-transparent.png" width={300} height={300} alt={alt} decoding="async" className={layer} style={{ ...pos, opacity: glass.dark ? 0 : 1 }} />
+        <img src="/brand/a2o-logo-light.png" width={300} height={300} alt="" aria-hidden decoding="async" className={layer} style={{ ...pos, opacity: glass.dark ? 1 : 0 }} />
+      </span>
+    )
+  }
   return (
-    <span className={`relative block shrink-0 overflow-hidden isolate ${scale} ${className}`}
-      style={{ width: `calc(${CROP.w} * var(--s))`, height: `calc(${CROP.h} * var(--s))`, background: bg }}>
-      <img src="/brand/a2o-logo-original.png" width={300} height={300} alt={alt} decoding="async"
-        className="pointer-events-none absolute max-w-none mix-blend-multiply"
-        style={{ width: 'calc(300 * var(--s))', height: 'calc(300 * var(--s))', left: `calc(${-CROP.x} * var(--s))`, top: `calc(${-CROP.y} * var(--s))` }} />
+    <span className={`relative block shrink-0 overflow-hidden isolate ${scale} ${className}`} style={{ ...box, background: bg }}>
+      <img src="/brand/a2o-logo-original.png" width={300} height={300} alt={alt} decoding="async" className="pointer-events-none absolute max-w-none mix-blend-multiply" style={pos} />
     </span>
   )
 }
