@@ -2,10 +2,10 @@ import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type Poin
 import { motion, useReducedMotion, useSpring, useTransform, type MotionValue } from 'motion/react'
 import { projects, type Case, type Img } from '../content'
 import { navigate, replaceUrl } from '../lib/router'
-import { Label, Mask, Ph, Reveal } from './ui'
+import { Label, Mask, Reveal } from './ui'
 
-/** The ring holds each case twice so it reads as a full cylinder; the counter still shows the real index. */
-const COPIES = 2
+/** The ring holds enough slots (at least 10) to read as a full cylinder; with 10+ cases there are no duplicates. */
+const COPIES_FOR = 10
 const AUTO_MS = 4500
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n))
 const mod = (n: number, m: number) => ((n % m) + m) % m
@@ -46,8 +46,7 @@ function Card({ c, slot, step, R, rot, front, near, flat, eager, onPick }: CardP
   const hit = useTransform(rot, (v) => (Math.abs(rel(v)) <= 80 ? 'auto' : 'none'))
   // cards on the far side of the ring are removed from layout so the 3D depth sort only sees the visible half
   const shown = useTransform(rot, (v) => (Math.abs(rel(v)) <= 105 ? 'block' : 'none'))
-  const veil = useTransform(rot, (v) => Math.min(0.75, (Math.abs(rel(v)) / 48) * 0.5))
-  const text = useTransform(rot, (v) => clamp(1 - Math.abs(rel(v)) / 14, 0, 1))
+  const veil = useTransform(rot, (v) => Math.min(0.5, (Math.abs(rel(v)) / 48) * 0.4))
   const href = `/projekter/${c.slug}`
   return (
     <motion.li
@@ -62,7 +61,7 @@ function Card({ c, slot, step, R, rot, front, near, flat, eager, onPick }: CardP
     >
       <a
         href={href} data-slot={slot} draggable={false} tabIndex={front ? 0 : -1}
-        aria-label={front ? `${c.type}, ${c.partner}. Åbn projekt` : `Vis projekt: ${c.type}, ${c.partner}`}
+        aria-label={front ? `${c.type}${c.partner ? `, ${c.partner}` : ''}. Åbn projekt` : `Vis projekt: ${c.type}${c.partner ? `, ${c.partner}` : ''}`}
         onClick={(e) => {
           if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return
           e.preventDefault()
@@ -76,14 +75,13 @@ function Card({ c, slot, step, R, rot, front, near, flat, eager, onPick }: CardP
             src={src(c.img)} srcSet={srcSet(c.img)} sizes="(min-width:1024px) 420px, 70vw" width={c.img.w} height={c.img.h} alt={front ? c.img.alt : ''}
             loading={eager ? 'eager' : 'lazy'} decoding={eager ? "sync" : "async"} draggable={false} className="h-full w-full object-cover" style={{ objectPosition: c.img.pos }}
           />
-          {c.placeholder && <span className="absolute top-3 left-3 bg-paper"><Ph /></span>}
-        </div>
-        <motion.div className="flex h-[13.5rem] flex-col p-5 sm:p-6" style={{ opacity: flat ? 1 : text }}>
-          <span className="t-mono text-signal-ink">{c.type}</span>
-          <h3 className="mt-2 text-[length:clamp(1.25rem,1rem+0.7vw,1.75rem)] leading-[1.15] font-semibold">{c.partner}</h3>
+                  </div>
+        <div className="flex h-[13.5rem] flex-col p-5 sm:p-6">
+          <span className="t-mono text-signal-ink">{c.partner ? c.type : 'Projekt'}</span>
+          <h3 className="mt-2 text-[length:clamp(1.25rem,1rem+0.7vw,1.75rem)] leading-[1.15] font-semibold">{c.partner ?? c.type}</h3>
           <p className="mt-2 line-clamp-2 text-[0.9375rem] leading-snug text-ink-muted">{c.teaser}</p>
           <span className="t-mono mt-auto text-navy">{projects.cta} <span aria-hidden className="inline-block transition-transform duration-200 group-hover:translate-x-1">→</span></span>
-        </motion.div>
+        </div>
         {/* side cards dim with an opaque veil, so edges never show through each other */}
         {!flat && <motion.span aria-hidden style={{ opacity: veil }} className="pointer-events-none absolute inset-0 bg-paper-2" />}
       </a>
@@ -94,7 +92,7 @@ function Card({ c, slot, step, R, rot, front, near, flat, eager, onPick }: CardP
 export function Projects() {
   const items = projects.items
   const n = items.length
-  const N = n * COPIES
+  const N = n * Math.max(1, Math.ceil(COPIES_FOR / n))
   const step = 360 / N
   const [a, setA] = useState(0) // unbounded slot index; real project = a mod n
   const aRef = useRef(0)

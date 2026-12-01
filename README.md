@@ -41,5 +41,5 @@ URL-flag: `?webgl=off` (SVG-fallback), `?debug`. Tidslinjen (vinduer i p) ligger
 - Brolæggere, Tømrere and Maskinførere photos: branded but possibly AI-edited. Confirm the client owns them.
 - Originals are in `photo-sources/` (not shipped).
 
-## Projekter (kundefeedback runde 1)
-Karrusellen og sagssiderne i `src/content.ts` (`projects`) er pladsholdere: type, sted, år, leverancer og tekster skal erstattes, når A2O har leveret og godkendt indholdet. Alle sager er markeret med en "Pladsholder"-chip. Sagssider ligger på `/projekter/<slug>`; `vercel.json` sender dem til `index.html`.
+## Projekter (kundefeedback runde 2)
+Karrusellen og sagssiderne i `src/content.ts` (`projects`) viser 10 rigtige projekter, med fotos udtrukket fra kundens PDF'er (originaler kan skiftes ind senere; kilder i `photo-sources/projects/`, ikke i repoet). Projekttekster er udkast skrevet ud fra fotos og titler, og skal godkendes af A2O. Skal bekræftes af kunden: Hvidovre-partneren (M.J. Eriksson A/S) er udledt af lastbilen på fotoet; "Sokkelaffugning" som ordvalg; "Byggepladsindretning" for Birch Ejendomme (kun byggehegnet er synligt). Sagssider ligger på `/projekter/<slug>`; `vercel.json` sender dem til `index.html`.

@@ -103,12 +103,9 @@ export const contact = {
 }
 
 export type Case = {
-  slug: string; type: string; partner: string; place?: string; year?: string; teaser: string; intro: string; scope: string[]
-  img: Img; gallery?: Img[]; placeholder?: boolean
+  slug: string; type: string; partner?: string; place?: string; year?: string; teaser: string; intro: string; scope: string[]
+  img: Img; gallery?: (Img & { label?: string })[]
 }
-
-const PH_INTRO = 'Pladsholdertekst: her beskriver vi opgaven, forløbet og resultatet, så snart A2O har leveret projektets detaljer og godkendt teksten.'
-const PH_SCOPE = ['[Leverance 1]', '[Leverance 2]', '[Leverance 3]']
 
 export const projects = {
   eyebrow: 'Udvalgte projekter',
@@ -117,34 +114,78 @@ export const projects = {
   cta: 'Se projektet',
   items: [
     {
-      slug: 'akf-ejendomme', type: '[Type opgave]', partner: 'AKF Ejendomme A/S', place: '[Sted]', year: '[År]',
-      teaser: 'Afstivet udgravning med gravemaskine og mandskab fra A2O. Detaljer følger.',
-      intro: PH_INTRO, scope: PH_SCOPE, placeholder: true,
-      img: { name: 'om-1', w: 1440, h: 1920, widths: [640, 1000], pos: '50% 45%', alt: 'Afstivet udgravning med gravemaskine og arbejdere, projekt for AKF Ejendomme A/S' },
+      slug: 'fjernvarme-ncc', type: 'Fjernvarme', partner: 'NCC',
+      teaser: 'Afstivet ledningsgrav til fjernvarme, med mandskab fra A2O.',
+      intro: 'Sammen med NCC deltog vi i arbejdet med en fjernvarmeledning, hvor ledningsgraven blev sikret med forskalling og stempler. Vores folk stod for de praktiske opgaver i og omkring udgravningen.',
+      scope: ['Afstivning af ledningsgrav', 'Udgravning og klargøring til fjernvarmeledning', 'Mandskab til anlægsarbejdet på pladsen'],
+      img: { name: 'proj-fjernvarme-ncc', w: 960, h: 1280, widths: [640, 960], pos: '50% 40%', alt: 'Afstivet ledningsgrav med røde stempler foran en rød boligblok' },
     },
     {
-      slug: 'gvl-entreprise', type: '[Type opgave]', partner: 'G.V.L Entreprise A/S', place: '[Sted]', year: '[År]',
-      teaser: 'Arbejdere ved en åben udgravning. Detaljer følger.',
-      intro: PH_INTRO, scope: PH_SCOPE, placeholder: true,
-      img: { name: 'om-project', w: 1440, h: 1920, widths: [640, 1000], pos: '50% 55%', alt: 'Arbejdere ved en åben udgravning, projekt for G.V.L Entreprise A/S' },
+      slug: 'mje-grundvand-frolunde', type: 'Grundvandssænkning', partner: 'M.J. Eriksson A/S', place: 'Frølunde',
+      teaser: 'Sugespidsanlæg til grundvandssænkning i Frølunde.',
+      intro: 'For M.J. Eriksson A/S stillede vi mandskab til en grundvandssænkning i Frølunde. Vores folk arbejdede med sugespidser og slanger langs udgravningen.',
+      scope: ['Etablering af sugespidsanlæg', 'Udlægning og tilslutning af slanger', 'Tilsyn og justering af anlægget undervejs'],
+      img: { name: 'proj-mje-grundvand-frolunde', w: 1200, h: 1600, widths: [640, 1200], pos: '50% 45%', alt: 'Mand i orange arbejdstøj ved sugespidsanlæg og slanger langs en grøft' },
     },
     {
-      slug: 'fjernvarme', type: 'Fjernvarme', partner: '[Samarbejdspartner]', place: '[Sted]', year: '[År]',
-      teaser: 'Pladsholder: kort beskrivelse af et fjernvarmeprojekt.',
-      intro: PH_INTRO, scope: PH_SCOPE, placeholder: true,
-      img: { name: 'home-1', w: 1402, h: 1122, widths: [640, 1200], pos: '50% 55%', alt: 'Gul dumper med fører på mudret byggeplads' },
+      slug: 'grundvand-hvidovre', type: 'Grundvandssænkning', partner: 'M.J. Eriksson A/S', place: 'Hvidovre',
+      teaser: 'Sugespidser og slangebuer til grundvandssænkning i Hvidovre.',
+      intro: 'I Hvidovre var vi med til at etablere en grundvandssænkning. Sugespidser og slanger blev lagt ud langs arbejdsområdet, så udgravningen kunne holdes tør.',
+      scope: ['Etablering af sugespidser', 'Udlægning af sug- og afløbsslanger', 'Klargøring af arbejdsområdet'],
+      img: { name: 'proj-grundvand-hvidovre', w: 1000, h: 1334, widths: [640, 1000], pos: '50% 60%', alt: 'Sugespidser og slangebuer i sandet, med specialkøretøj i baggrunden' },
     },
     {
-      slug: 'belaegning', type: 'Belægning', partner: '[Samarbejdspartner]', place: '[Sted]', year: '[År]',
-      teaser: 'Pladsholder: kort beskrivelse af et belægningsprojekt.',
-      intro: PH_INTRO, scope: PH_SCOPE, placeholder: true,
-      img: { name: 'hero-site', w: 1402, h: 1122, widths: [640, 1200], pos: '50% 60%', alt: 'Brolægger på knæ ved nylagt belægning' },
+      slug: 'akf-fundament', type: 'Fundament & armering', partner: 'AKF Ejendomme A/S',
+      teaser: 'Bundne armeringskurve til fundament for AKF Ejendomme.',
+      intro: 'For AKF Ejendomme A/S stillede vi mandskab til fundamentsarbejdet. Vores folk bandt armeringskurvene, så de var klar til at blive sat i forskallingen.',
+      scope: ['Binding af armering', 'Samling af armeringskurve', 'Klargøring til støbning af fundament'],
+      img: { name: 'proj-akf-fundament', w: 1000, h: 1334, widths: [640, 1000], pos: '50% 35%', alt: 'Armeringskurv bliver bundet af en arbejder, med vinkelsliber i forgrunden' },
     },
     {
-      slug: 'raahus-beton', type: 'Råhus & beton', partner: '[Samarbejdspartner]', place: '[Sted]', year: '[År]',
-      teaser: 'Pladsholder: kort beskrivelse af et råhus- og betonprojekt.',
-      intro: PH_INTRO, scope: PH_SCOPE, placeholder: true,
-      img: { name: 'vision', w: 1200, h: 1600, widths: [640, 1200], pos: '50% 40%', alt: 'Arbejder bøjer armeringsjern på en træplade' },
+      slug: 'sokkel-gvl', type: 'Sokkelaffugning', partner: 'G.V.L Entreprise A/S',
+      teaser: 'Arbejde ved sokkel og facade for G.V.L Entreprise.',
+      intro: 'Sammen med G.V.L Entreprise A/S arbejdede vi ved sokkel og terræn langs den nye teglfacade. Vores folk klargjorde og udjævnede arealet langs bygningen.',
+      scope: ['Arbejde ved sokkel langs facaden', 'Klargøring og udjævning af terræn', 'Mandskab og materialehåndtering på pladsen'],
+      img: { name: 'proj-sokkel-gvl', w: 1000, h: 1334, widths: [640, 1000], pos: '50% 50%', alt: 'A2O-mandskab med dumper foran en ny teglfacade' },
+    },
+    {
+      slug: 'beton-projekt', type: 'Betonarbejde',
+      teaser: 'Vores folk på pladsen med armeringsjern til betonarbejde.',
+      intro: 'På dette betonprojekt stillede vi et hold til pladsen. Armeringsjernene blev gjort klar til arbejdet, mens dagen gik på hæld.',
+      scope: ['Håndtering af armeringsjern', 'Forberedelse til betonarbejde', 'Mandskab til byggepladsen'],
+      img: { name: 'proj-beton-projekt', w: 1000, h: 1334, widths: [640, 1000], pos: '50% 40%', alt: 'Tre A2O-medarbejdere ved armeringsjern i aftenlys' },
+    },
+    {
+      slug: 'haveprojekt', type: 'Haveprojekt (før/efter)', partner: 'Privat kunde',
+      teaser: 'Fra jord og stablede fliser til græsplæne og ny terrasse.',
+      intro: 'For en privat kunde omdannede vi et råt havearealt til en færdig have med ny terrasse og græsplæne. Billederne viser forskellen fra før til efter.',
+      scope: ['Terrænregulering', 'Anlæg af terrasse med fliser', 'Etablering af græsplæne'],
+      img: { name: 'proj-haveprojekt-efter', w: 636, h: 856, widths: [636], pos: '50% 60%', alt: 'Færdig have med græsplæne og ny terrasse foran en malet mur' },
+      gallery: [
+        { name: 'proj-haveprojekt-foer', w: 636, h: 856, widths: [636], pos: '50% 60%', alt: 'Haven før: bar jord, stablede fliser og en rød dumper', label: 'Før' },
+        { name: 'proj-haveprojekt-efter', w: 636, h: 856, widths: [636], pos: '50% 60%', alt: 'Haven efter: nyanlagt græsplæne og terrasse', label: 'Efter' },
+      ],
+    },
+    {
+      slug: 'ak-tilsyn', type: 'Tilsyn · fundament', partner: 'Adserballe & Knudsen',
+      teaser: 'Kotemarkering på væg ved fundamentsarbejde.',
+      intro: 'For Adserballe & Knudsen førte vores folk tilsyn ved fundamentet. Koter blev målt og markeret på væggen, så arbejdet blev udført i den rigtige højde.',
+      scope: ['Måling og markering af koter', 'Kontrol af højder ved fundament', 'Tilsyn på pladsen'],
+      img: { name: 'proj-ak-tilsyn', w: 1200, h: 1600, widths: [640, 1200], pos: '50% 30%', alt: 'A2O-medarbejder markerer kote på en væg' },
+    },
+    {
+      slug: 'adserballe-knudsen-tilsyn', type: 'Tilsyn · kote og afretning', partner: 'Adserballe & Knudsen',
+      teaser: 'Kontrolmåling af sandpude med tommestok.',
+      intro: 'Også her udførte vi tilsyn for Adserballe & Knudsen. Sandpuden blev målt med tommestok, så kote og afretning kunne kontrolleres inden næste led i arbejdet.',
+      scope: ['Kontrolmåling af sandpude', 'Kontrol af kote og afretning', 'Tilsyn på pladsen'],
+      img: { name: 'proj-adserballe-knudsen-tilsyn', w: 1000, h: 746, widths: [640, 1000], pos: '55% 55%', alt: 'Tommestok måler højden på en sandpude, med en arbejder i baggrunden' },
+    },
+    {
+      slug: 'birch-koge', type: 'Byggepladsindretning', partner: 'Birch Ejendomme', place: 'Køge',
+      teaser: 'Byggehegn langs fortovet ved et projekt i Køge.',
+      intro: 'For Birch Ejendomme i Køge var vi med til at indrette byggepladsen. Byggehegnet blev sat op langs fortovet, så pladsen var afskærmet og sikker for omgivelserne.',
+      scope: ['Opsætning af byggehegn', 'Afskærmning langs fortov', 'Indretning af byggeplads'],
+      img: { name: 'proj-birch-koge', w: 960, h: 1280, widths: [640, 960], pos: '50% 55%', alt: 'Rødt byggehegn langs et fortov om aftenen' },
     },
   ] as Case[],
 }

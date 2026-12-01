@@ -5,7 +5,7 @@ import { navigate, onLinkClick } from '../lib/router'
 import { Footer } from './Footer'
 import { Header } from './Header'
 import { Photo } from './Photo'
-import { Label, Mask, Ph, Reveal } from './ui'
+import { Label, Mask, Reveal } from './ui'
 
 export function CasePage({ slug }: { slug: string }) {
   const items = projects.items
@@ -18,7 +18,7 @@ export function CasePage({ slug }: { slug: string }) {
   useEffect(() => {
     if (!c) return
     const prev = document.title
-    document.title = `${c.type} · ${c.partner} | ${company.name}`
+    document.title = `${[c.type, c.partner].filter(Boolean).join(' · ')} | ${company.name}`
     return () => { document.title = prev }
   }, [c])
   if (!c) return null
@@ -38,9 +38,8 @@ export function CasePage({ slug }: { slug: string }) {
                 <div className="col-span-12 lg:col-span-8">
                   <Label>Udvalgt projekt</Label>
                   <Mask as="h2" className="t-h2"><span id="case-h">{c.type}</span></Mask>
-                  <Reveal i={2} className="t-lead mt-4">{c.partner}</Reveal>
-                  {c.placeholder && <Reveal i={3} className="mt-5"><Ph>Pladsholder · indhold følger</Ph></Reveal>}
-                </div>
+                  {c.partner && <Reveal i={2} className="t-lead mt-4">{c.partner}</Reveal>}
+                                </div>
                 <dl className="col-span-12 grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 border-t border-navy pt-4 lg:col-span-4">
                   {meta.map(([k, v]) => (
                     <div key={k} className="contents">
@@ -71,7 +70,12 @@ export function CasePage({ slug }: { slug: string }) {
             </div>
             {c.gallery && c.gallery.length > 0 && (
               <div className="wrap mt-16 grid gap-4 sm:grid-cols-2">
-                {c.gallery.map((g) => <Photo key={g.name} img={g} ratio="aspect-[4/3]" sizes="(min-width:640px) 40vw, 100vw" />)}
+                {c.gallery.map((g) => (
+                  <figure key={g.name} className="relative">
+                    <Photo img={g} ratio="aspect-[4/3]" sizes="(min-width:640px) 40vw, 100vw" />
+                    {g.label && <figcaption className="t-mono absolute top-3 left-3 bg-paper px-3 py-1.5 text-navy">{g.label}</figcaption>}
+                  </figure>
+                ))}
               </div>
             )}
           </section>
