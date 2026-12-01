@@ -1,10 +1,8 @@
-import { useRef } from 'react'
-import { motion } from 'motion/react'
+import { useLayoutEffect, useRef } from 'react'
 import type { Img } from '../content'
-import { reducedMotion } from '../lib/env'
-import { Reveal, useShown } from './ui'
-
-const rm = reducedMotion()
+import { isDesktop, isFinePointer, reducedMotion } from '../lib/env'
+import { gsap } from '../lib/gsap'
+import { Reveal } from './ui'
 
 type Props = {
   img: Img
@@ -15,23 +13,38 @@ type Props = {
   pos?: string
   /** subtle zoom on hover-capable devices (parent needs the `group` class) */
   hoverZoom?: boolean
+  /** gentle scroll parallax inside the frame (desktop, fine pointer, no reduced motion); default on */
+  parallax?: boolean
   i?: number
   className?: string
 }
 
-/** Photo frame: space is reserved by the ratio box (no layout shift); the image eases scale 1.05 -> 1 once when it enters. Always lazy. */
-export function Photo({ img, ratio, sizes, pos, hoverZoom, i, className = '' }: Props) {
+/**
+ * Photo frame: space is reserved by the ratio box (no layout shift) and the image is always lazy. On desktop the image is held at
+ * 1.12 scale and drifts +-5% of its height as the frame crosses the viewport (scrubbed, transform only, never reveals an edge).
+ */
+export function Photo({ img, ratio, sizes, pos, hoverZoom, parallax = true, i, className = '' }: Props) {
+  const wrap = useRef<HTMLDivElement>(null)
   const ref = useRef<HTMLImageElement>(null)
-  const on = useShown(ref)
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (!el || !wrap.current || !parallax || reducedMotion() || !isDesktop() || !isFinePointer()) return
+    const ctx = gsap.context(() => {
+      gsap.fromTo(el, { yPercent: -5, scale: 1.12 }, {
+        yPercent: 5, scale: 1.12, ease: 'none', force3D: true,
+        scrollTrigger: { trigger: wrap.current, start: 'top bottom', end: 'bottom top', scrub: true, invalidateOnRefresh: true },
+      })
+    })
+    return () => ctx.revert()
+  }, [parallax])
   const srcSet = img.widths.map((w) => `/photos/${img.name}-${w}.webp ${w}w`).join(', ')
   const src = `/photos/${img.name}-${img.widths[img.widths.length > 1 ? 1 : 0]}.webp`
   return (
     <Reveal i={i} className={`${ratio} overflow-hidden bg-paper-2 ${className}`}>
-      <div className={`h-full w-full ${hoverZoom ? '[@media(hover:hover)]:transition-transform [@media(hover:hover)]:duration-[600ms] [@media(hover:hover)]:ease-out [@media(hover:hover)]:group-hover:scale-[1.03]' : ''}`}>
-        <motion.img
+      <div ref={wrap} className={`h-full w-full ${hoverZoom ? '[@media(hover:hover)]:transition-transform [@media(hover:hover)]:duration-[600ms] [@media(hover:hover)]:ease-out [@media(hover:hover)]:group-hover:scale-[1.03]' : ''}`}>
+        <img
           ref={ref} src={src} srcSet={srcSet} sizes={sizes} width={img.w} height={img.h} alt={img.alt}
           loading="lazy" decoding="async" className="h-full w-full object-cover" style={{ objectPosition: pos ?? img.pos }}
-          initial={rm ? false : { scale: 1.05 }} animate={{ scale: on ? 1 : 1.05 }} transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1] }}
         />
       </div>
     </Reveal>

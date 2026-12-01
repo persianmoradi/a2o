@@ -1,7 +1,6 @@
 import { useEffect } from 'react'
 import { MotionConfig } from 'motion/react'
 import { company, projects } from '../content'
-import { initScroll } from '../lib/scroll'
 import { navigate, onLinkClick } from '../lib/router'
 import { Footer } from './Footer'
 import { Header } from './Header'
@@ -14,7 +13,6 @@ export function CasePage({ slug }: { slug: string }) {
   const c = items[i]
   const next = items[(i + 1) % items.length]
 
-  useEffect(() => initScroll(), [])
   // unknown slug: back to the carousel
   useEffect(() => { if (!c) navigate('/#projekter', { replace: true }) }, [c])
   useEffect(() => {

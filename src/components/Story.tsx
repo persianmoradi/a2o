@@ -52,7 +52,7 @@ export function Services() {
         <ul className="mt-12 grid gap-px border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
           {services.items.map((s) => (
             <li key={s.n} className="group flex flex-col bg-paper">
-              <Photo img={s.img} ratio="aspect-[4/3]" hoverZoom sizes="(min-width:1024px) 26vw, (min-width:640px) 45vw, 100vw" />
+              <Photo img={s.img} ratio="aspect-[4/3]" hoverZoom parallax={false} sizes="(min-width:1024px) 26vw, (min-width:640px) 45vw, 100vw" />
               <div className="flex flex-1 flex-col p-6 sm:p-8">
                 <span className="font-mono text-[13px] leading-none font-medium tracking-[0.12em] text-signal-ink">{s.n}</span>
                 <h3 className="t-h3 mt-4">{s.t}</h3>

@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState, type CSSProperties, type ElementType, type ReactNode } from 'react'
-import { motion, useInView } from 'motion/react'
+import { useLayoutEffect, useRef, type CSSProperties, type ElementType, type ReactNode } from 'react'
 import { reducedMotion } from '../lib/env'
+import { gsap, ScrollTrigger } from '../lib/gsap'
 
 // eslint-disable-next-line
 export const EASE = [0.22, 1, 0.36, 1] as const
@@ -34,60 +34,45 @@ export function Logo({ size, className = '', bg = 'var(--color-paper)', glass }:
 }
 
 /*
- * Reveal system (Motion). Opacity 0 -> 1, y 20 -> 0, 0.7 s, once, amount 0.15, stagger 0.08 s via the `i` index.
- * It always resolves: besides whileInView-style detection (useInView) a cheap rect watchdog reveals anything that is in view
- * or already scrolled past (fast scrolls, anchor jumps, tab restore), and without IntersectionObserver or with reduced motion
- * the content is simply rendered visible.
+ * Reveal system (GSAP ScrollTrigger). Opacity 0 -> 1, y 20 -> 0, 0.8 s, once, from 90% of the viewport, stagger 0.08 s via the `i` index.
+ * Only transform and opacity animate. Anything already in view, or already scrolled past (anchor jumps, restored scroll, fast
+ * flicks), is revealed on creation. Inline styles are cleared once settled, so no element keeps a compositor layer. With reduced
+ * motion nothing is hidden or animated.
  */
-const noIO = typeof IntersectionObserver === 'undefined'
-export function useShown(ref: React.RefObject<Element | null>) {
-  const rm = reducedMotion()
-  const seen = useInView(ref, { once: true, amount: 0.15 })
-  const [late, setLate] = useState(false)
-  useEffect(() => {
-    if (rm || noIO) return
+export function useReveal<T extends HTMLElement>(i: number) {
+  const ref = useRef<T>(null)
+  useLayoutEffect(() => {
     const el = ref.current
-    if (!el) return
-    let id = 0
-    const check = () => {
-      const r = el.getBoundingClientRect()
-      if (r.top < innerHeight * 0.9 || !el.isConnected) { setLate(true); clearInterval(id) }
-    }
-    check()
-    id = window.setInterval(check, 200)
-    return () => clearInterval(id)
-  }, [ref, rm])
-  return rm || noIO || seen || late
+    if (!el || reducedMotion()) return
+    const ctx = gsap.context(() => {
+      gsap.set(el, { opacity: 0, y: 20 })
+      let done = false
+      const show = () => {
+        if (done) return
+        done = true
+        gsap.to(el, { opacity: 1, y: 0, duration: 0.8, ease: 'power4.out', delay: i * 0.08, clearProps: 'opacity,transform' })
+      }
+      const st = ScrollTrigger.create({ trigger: el, start: 'top 90%', once: true, onEnter: show })
+      if (st.progress > 0) show()
+    })
+    return () => ctx.revert()
+  }, [i])
+  return ref
 }
 
-const hidden = { opacity: 0, y: 20 }
-const shown = { opacity: 1, y: 0 }
-const tr = (i: number) => ({ duration: 0.7, ease: EASE, delay: i * 0.08 })
+type Tag = 'div' | 'h2' | 'h3' | 'p' | 'li' | 'dl'
 
-export function Reveal({ children, delay = 0, i, className = '', as: Tag = 'div', style }: { children: ReactNode; delay?: number; i?: number; className?: string; as?: 'div' | 'h3' | 'p' | 'li' | 'dl'; style?: CSSProperties }) {
-  const ref = useRef<HTMLElement>(null)
-  const on = useShown(ref)
-  const M = motion[Tag] as ElementType
-  const rm = reducedMotion()
-  const n = i ?? Math.round(delay / 0.08)
-  return (
-    <M ref={ref} className={className} style={style} initial={rm ? false : hidden} animate={on ? shown : hidden} transition={tr(n)}>
-      {children}
-    </M>
-  )
+export function Reveal({ children, delay = 0, i, className = '', as: Tag = 'div', style }: { children: ReactNode; delay?: number; i?: number; className?: string; as?: Exclude<Tag, 'h2'>; style?: CSSProperties }) {
+  const ref = useReveal<HTMLElement>(i ?? Math.round(delay / 0.08))
+  const T = Tag as ElementType
+  return <T ref={ref} className={className} style={style}>{children}</T>
 }
 
 /** Section headings. Same reveal, multi-line safe. */
 export function Mask({ children, className = '', as: Tag = 'h2' }: { children: ReactNode; className?: string; as?: 'h2' | 'h3' | 'p'; delay?: number }) {
-  const ref = useRef<HTMLElement>(null)
-  const on = useShown(ref)
-  const rm = reducedMotion()
-  const M = motion[Tag] as ElementType
-  return (
-    <M ref={ref} className={className} initial={rm ? false : hidden} animate={on ? shown : hidden} transition={tr(1)}>
-      {children}
-    </M>
-  )
+  const ref = useReveal<HTMLElement>(1)
+  const T = Tag as ElementType
+  return <T ref={ref} className={className}>{children}</T>
 }
 
 /** Plain section label (real copy from content.ts). */

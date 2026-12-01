@@ -11,7 +11,7 @@ function Portrait({ m }: { m: Member }) {
   return (
     <div className="relative">
       {m.photo ? (
-        <Photo img={m.photo} ratio="aspect-[4/5]" sizes="(min-width:640px) 420px, 136px" />
+        <Photo img={m.photo} ratio="aspect-[4/5]" parallax={false} sizes="(min-width:640px) 420px, 136px" />
       ) : (
         <Reveal className="grid aspect-[4/5] place-items-center overflow-hidden bg-navy">
           <span aria-hidden className="text-[clamp(2.5rem,12vw,3.5rem)] leading-none font-extrabold text-paper sm:text-[clamp(5rem,9vw,8rem)]">{initials(m.name)}</span>

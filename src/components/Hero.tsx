@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { motion } from 'motion/react'
 import { company, hero } from '../content'
-import { reducedMotion } from '../lib/env'
+import { isDesktop, isFinePointer, reducedMotion } from '../lib/env'
+import { gsap } from '../lib/gsap'
 import { EASE } from './ui'
 
 const rm = reducedMotion()
@@ -37,6 +38,8 @@ function HeroVideo() {
   return (
     <>
       <div aria-hidden="true" className="absolute inset-0 -z-10 overflow-hidden bg-navy">
+        {/* media layer is 16% taller than the hero so it can drift down on scroll without ever exposing an edge */}
+        <div data-hero-media className="absolute inset-x-0 -top-[8%] -bottom-[8%]">
         <img src="/video/hero-poster.webp" alt="" width={1920} height={1080} className="absolute inset-0 h-full w-full object-cover object-[60%_50%]" fetchPriority="high" />
         <video
           ref={ref}
@@ -53,6 +56,7 @@ function HeroVideo() {
         />
         {/* legibility: navy wash, heavier on the copy side (left on desktop, bottom on phones) */}
         <div className="absolute inset-0 bg-[linear-gradient(180deg,rgb(11_38_78/0.7)_0%,rgb(11_38_78/0.66)_45%,rgb(11_38_78/0.92)_100%)] lg:bg-[linear-gradient(90deg,rgb(11_38_78/0.92)_0%,rgb(11_38_78/0.72)_40%,rgb(11_38_78/0.25)_75%,rgb(11_38_78/0.15)_100%)]" />
+        </div>
         <div className="absolute inset-x-0 bottom-0 h-40 bg-[linear-gradient(180deg,transparent,rgb(11_38_78/0.6))]" />
       </div>
       <button
@@ -73,10 +77,24 @@ function HeroVideo() {
 }
 
 export function Hero() {
+  const root = useRef<HTMLElement>(null)
+  // scroll-out: the copy eases up and fades over the first ~60% of the hero; on desktop the footage drifts down slower than the page
+  useLayoutEffect(() => {
+    const el = root.current
+    if (!el || reducedMotion()) return
+    const ctx = gsap.context(() => {
+      const end = () => `+=${Math.round(el.offsetHeight * 0.6)}`
+      gsap.to('[data-hero-copy]', { y: -48, opacity: 0, ease: 'power1.in', force3D: true, scrollTrigger: { trigger: el, start: 'top top', end, scrub: true, invalidateOnRefresh: true } })
+      if (isDesktop() && isFinePointer()) {
+        gsap.to('[data-hero-media]', { yPercent: 6.5, ease: 'none', force3D: true, scrollTrigger: { trigger: el, start: 'top top', end: 'bottom top', scrub: true, invalidateOnRefresh: true } })
+      }
+    }, el)
+    return () => ctx.revert()
+  }, [])
   return (
-    <section id="top" aria-labelledby="h1" className="on-navy relative isolate flex min-h-[88svh] flex-col justify-end overflow-hidden text-on-navy lg:min-h-[100svh] lg:justify-center">
+    <section ref={root} id="top" aria-labelledby="h1" className="on-navy relative isolate flex min-h-[88svh] flex-col justify-end overflow-hidden text-on-navy lg:min-h-[100svh] lg:justify-center">
       <HeroVideo />
-      <div className="wrap grid12 relative z-10 w-full pt-[calc(var(--header-h)+48px)] pb-24 sm:pb-28 lg:py-[calc(var(--header-h)+40px)]">
+      <div data-hero-copy className="wrap grid12 relative z-10 w-full pt-[calc(var(--header-h)+48px)] pb-24 sm:pb-28 lg:py-[calc(var(--header-h)+40px)]">
         <div className="col-span-12 lg:col-span-6">
           <motion.p {...up(0)} className="t-mono mb-5 text-balance text-signal">{hero.eyebrow}</motion.p>
           <h1 id="h1" className="t-display text-on-navy">

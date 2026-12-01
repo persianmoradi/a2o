@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { company, nav as links } from '../content'
+import { gsap, ScrollTrigger } from '../lib/gsap'
 import { headerHeight, startScroll, stopScroll } from '../lib/scroll'
 import { onLinkClick } from '../lib/router'
 import { Logo } from './ui'
@@ -13,15 +14,14 @@ export function Header({ home = true }: { home?: boolean }) {
   const [solid, setSolid] = useState(false)
   // dark glass only while the hero (home page) is under the bar; everywhere else the page is light
   const [overHero, setOverHero] = useState(home)
+  // header state is driven by ScrollTrigger (no scroll listener): `solid` once the page has moved, `overHero` while the hero is under the bar
   useEffect(() => {
     const hero = home ? document.getElementById('top') : null
-    const on = () => {
-      setSolid(scrollY > 24)
-      setOverHero(!!hero && hero.getBoundingClientRect().bottom > headerHeight())
-    }
-    on()
-    addEventListener('scroll', on, { passive: true })
-    return () => removeEventListener('scroll', on)
+    const ctx = gsap.context(() => {
+      ScrollTrigger.create({ start: 24, end: 'max', onToggle: (s) => setSolid(s.isActive), onRefresh: (s) => setSolid(s.isActive) })
+      if (hero) ScrollTrigger.create({ trigger: hero, start: 'top top', end: () => `bottom top+=${headerHeight()}`, invalidateOnRefresh: true, onToggle: (s) => setOverHero(s.isActive), onRefresh: (s) => setOverHero(s.isActive) })
+    })
+    return () => ctx.revert()
   }, [home])
   const btn = useRef<HTMLButtonElement>(null)
   const nav = useRef<HTMLElement>(null)

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { motion, useReducedMotion, useSpring, useTransform, type MotionValue } from 'motion/react'
 import { projects, type Case, type Img } from '../content'
-import { navigate } from '../lib/router'
+import { navigate, replaceUrl } from '../lib/router'
 import { Label, Mask, Ph, Reveal } from './ui'
 
 /** The ring holds each case twice so it reads as a full cylinder; the counter still shows the real index. */
@@ -187,7 +187,7 @@ export function Projects() {
     const off = mod(slot - cur + N / 2, N) - N / 2
     if (off !== 0) { goTo(cur + off); return }
     // so that Back returns to the carousel, not the top of the page
-    history.replaceState(null, '', '/#projekter')
+    replaceUrl('/#projekter')
     navigate(href)
   }
 
